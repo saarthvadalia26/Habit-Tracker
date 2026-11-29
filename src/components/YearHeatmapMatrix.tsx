@@ -109,6 +109,15 @@ export function YearHeatmapMatrix({
     return habits.find((h) => h.id === selectedHabitId) || null;
   }, [selectedHabitId, habits]);
 
+  // Map weekIndex -> MonthColumnHeader for pixel-exact alignment above week columns
+  const monthHeaderByWeek = useMemo(() => {
+    const map = new Map<number, (typeof matrix.monthHeaders)[number]>();
+    matrix.monthHeaders.forEach((m) => {
+      map.set(m.weekIndex, m);
+    });
+    return map;
+  }, [matrix]);
+
   // Group days into columns by weekIndex (0 to totalWeeks - 1)
   const columns = useMemo(() => {
     const cols: (HeatmapDay | null)[][] = Array.from(
@@ -417,47 +426,39 @@ export function YearHeatmapMatrix({
         <div className="mt-4 sm:mt-5 overflow-x-auto pb-2">
           {/* Mobile Swipe Hint */}
           <div className="flex items-center gap-1.5 text-[11px] text-[#ff5a1f] sm:hidden mb-2 font-medium">
-            <span>↔ Swipe across 52 weeks</span>
+            <span>↔ Swipe across {matrix.totalWeeks} weeks</span>
           </div>
 
-          <div className="min-w-[820px] max-w-full">
-            {/* Month Labels Row */}
-            <div className="flex text-[11px] font-semibold text-[#15130f]/50 dark:text-[#fbf8f1]/50 mb-1.5 pl-8">
-              {matrix.monthHeaders.map((m, idx) => (
-                <div
-                  key={m.monthIndex}
-                  style={{
-                    marginLeft: idx === 0 ? 0 : undefined,
-                    flex: idx === matrix.monthHeaders.length - 1 ? 1 : undefined,
-                    width:
-                      idx < matrix.monthHeaders.length - 1
-                        ? `${(matrix.monthHeaders[idx + 1].weekIndex - m.weekIndex) * 15}px`
-                        : undefined,
-                  }}
-                  className="truncate"
-                >
-                  {m.shortName}
-                </div>
-              ))}
+          {/* Grid Body: Sticky Day of Week labels + Week Columns (with month headers anchored directly inside each start week column) */}
+          <div className="flex items-start min-w-max">
+            {/* Day Labels (Mon, Wed, Fri) - Sticky left on horizontal scroll */}
+            <div className="sticky left-0 bg-[#fbf8f1] dark:bg-[#1c1a16] z-20 flex flex-col gap-1 text-[9.5px] font-semibold text-[#15130f]/45 dark:text-[#fbf8f1]/45 pr-2.5 select-none border-r border-[#15130f]/8 dark:border-[#fbf8f1]/8 shadow-[4px_0_8px_-4px_rgba(21,19,15,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)] shrink-0">
+              {/* Spacer matching month label row height */}
+              <div className="h-4 mb-0.5" aria-hidden="true" />
+              <span className="h-3 sm:h-3.5 leading-none flex items-center">Mon</span>
+              <span className="h-3 sm:h-3.5 leading-none flex items-center opacity-0">Tue</span>
+              <span className="h-3 sm:h-3.5 leading-none flex items-center">Wed</span>
+              <span className="h-3 sm:h-3.5 leading-none flex items-center opacity-0">Thu</span>
+              <span className="h-3 sm:h-3.5 leading-none flex items-center">Fri</span>
+              <span className="h-3 sm:h-3.5 leading-none flex items-center opacity-0">Sat</span>
+              <span className="h-3 sm:h-3.5 leading-none flex items-center">Sun</span>
             </div>
 
-            {/* Grid Body: Sticky Day of Week labels + Week Columns */}
-            <div className="flex gap-1.5 items-start">
-              {/* Day Labels (Mon, Wed, Fri) - Sticky left on horizontal scroll */}
-              <div className="sticky left-0 bg-[#fbf8f1] dark:bg-[#1c1a16] z-10 flex flex-col gap-1 text-[9.5px] font-semibold text-[#15130f]/45 dark:text-[#fbf8f1]/45 pr-2 pl-0.5 select-none shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)] dark:shadow-[2px_0_4px_-2px_rgba(0,0,0,0.4)]">
-                <span className="h-3 sm:h-3.5 leading-none flex items-center">Mon</span>
-                <span className="h-3 sm:h-3.5 leading-none flex items-center opacity-0">Tue</span>
-                <span className="h-3 sm:h-3.5 leading-none flex items-center">Wed</span>
-                <span className="h-3 sm:h-3.5 leading-none flex items-center opacity-0">Thu</span>
-                <span className="h-3 sm:h-3.5 leading-none flex items-center">Fri</span>
-                <span className="h-3 sm:h-3.5 leading-none flex items-center opacity-0">Sat</span>
-                <span className="h-3 sm:h-3.5 leading-none flex items-center">Sun</span>
-              </div>
+            {/* Columns of 7 Days */}
+            <div className="flex gap-1 pl-2">
+              {columns.map((week, weekIdx) => {
+                const monthHeader = monthHeaderByWeek.get(weekIdx);
+                return (
+                  <div key={weekIdx} className="flex flex-col gap-1 shrink-0">
+                    {/* Month label anchored directly above the exact week where the month begins */}
+                    <div className="h-4 relative mb-0.5">
+                      {monthHeader && (
+                        <span className="absolute left-0 top-0 text-[11px] font-semibold text-[#15130f]/55 dark:text-[#fbf8f1]/55 whitespace-nowrap">
+                          {monthHeader.shortName}
+                        </span>
+                      )}
+                    </div>
 
-              {/* Columns of 7 Days */}
-              <div className="flex gap-1 flex-1">
-                {columns.map((week, weekIdx) => (
-                  <div key={weekIdx} className="flex flex-col gap-1">
                     {week.map((day, dayIdx) => {
                       if (!day) {
                         return (
@@ -509,8 +510,8 @@ export function YearHeatmapMatrix({
                       );
                     })}
                   </div>
-                ))}
-              </div>
+                );
+              })}
             </div>
           </div>
         </div>
