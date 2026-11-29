@@ -2207,20 +2207,6 @@ export function HabitDashboard({
               );
             })}
 
-            {/* Sleek Roadmap Nav Item */}
-            <button
-              onClick={() => setIsRoadmapOpen(true)}
-              className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-[12px] xl:rounded-[14px] text-[14.5px] min-[1280px]:text-[15px] xl:text-[15.5px] font-semibold tracking-[-0.01em] text-[#15130f]/70 dark:text-[#fbf8f1]/70 hover:text-[#ff5a1f] hover:bg-[#ff5a1f]/8 dark:hover:bg-[#ff5a1f]/10 transition-all cursor-pointer group mt-0.5"
-            >
-              <div className="flex items-center gap-2.5 xl:gap-3 min-w-0">
-                <Rocket className="w-[19px] h-[19px] xl:w-5 xl:h-5 text-[#ff5a1f] shrink-0" />
-                <span className="truncate">Roadmap</span>
-              </div>
-              <span className="text-[10px] xl:text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-[#ff5a1f]/15 text-[#ff5a1f] group-hover:bg-[#ff5a1f] group-hover:text-white transition-colors shrink-0">
-                v2.0
-              </span>
-            </button>
-
             {/* Vacation Mode Nav Item */}
             <button
               onClick={() => setIsVacationModalOpen(true)}
