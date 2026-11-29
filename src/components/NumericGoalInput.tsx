@@ -194,7 +194,7 @@ export function NumericGoalInput({
           transition={{ type: 'spring', stiffness: 200 }}
           className="absolute -bottom-1 left-1/2 -translate-x-1/2"
         >
-          <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center shadow-sm">
+          <div className="w-5 h-5 rounded-full bg-[#ff5a1f] flex items-center justify-center shadow-sm">
             <Target className="w-3 h-3 text-white" />
           </div>
         </motion.div>

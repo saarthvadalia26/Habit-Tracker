@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
+  Minus,
   Flame,
   Check,
   Home,
@@ -323,6 +324,10 @@ export function HabitDashboard({
   // Vacation Mode & Streak Pause state
   const [isVacationModalOpen, setIsVacationModalOpen] = useState(false);
   const [vacations, setVacations] = useState<VacationPeriod[]>([]);
+
+  // Monthly Matrix numeric goal quick-edit modal state
+  const [matrixNumericCell, setMatrixNumericCell] = useState<{ habitId: string; dateKey: string } | null>(null);
+  const [matrixNumericInput, setMatrixNumericInput] = useState('');
 
   // Fetch vacations on mount
   useEffect(() => {
@@ -1800,7 +1805,11 @@ export function HabitDashboard({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.98 }}
         transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-        className={`relative group rounded-[18px] sm:rounded-[20px] p-3.5 sm:px-4.5 sm:py-4 flex items-center justify-between gap-2.5 sm:gap-4 transition-all duration-300 border ${
+        className={`relative group rounded-[18px] sm:rounded-[20px] p-3.5 sm:px-4.5 sm:py-4 flex ${
+          isNumericGoal && drop5Unlocked
+            ? 'flex-col sm:flex-row sm:items-center'
+            : 'items-center'
+        } justify-between gap-2.5 sm:gap-4 transition-all duration-300 border ${
           openMenuHabitId === habit.id ? 'z-30' : 'z-10'
         } ${
           isDone
@@ -1885,7 +1894,15 @@ export function HabitDashboard({
         </div>
 
         {/* Right: Streak Flame + Interactive Check Button */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+        <div
+          className={`flex items-center gap-2.5 sm:gap-3.5 shrink-0 ${
+            isNumericGoal && drop5Unlocked
+              ? `w-full sm:w-auto justify-between sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 ${
+                  isDone ? 'border-[#fbf8f1]/10' : 'border-[#15130f]/8 dark:border-[#fbf8f1]/8'
+                }`
+              : ''
+          }`}
+        >
           {/* Streak Badge - Only shown when streak is 1 or more */}
           {currentStreak > 0 && (
             <div
@@ -2324,7 +2341,19 @@ export function HabitDashboard({
       {/* ============================================================== */}
       {/* 2. MOBILE NAVIGATION HEADER (< 1024px) */}
       {/* ============================================================== */}
-      <header className="lg:hidden flex items-center justify-between px-3.5 sm:px-6 py-2.5 sm:py-3.5 bg-[#f2ecdf] dark:bg-[#11100d] border-b border-[#15130f]/10 dark:border-[#fbf8f1]/10 sticky top-0 z-30 transition-colors">
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
+      <header className="lg:hidden flex items-center justify-between px-3.5 sm:px-6 py-2.5 sm:py-3.5 bg-[#f2ecdf] dark:bg-[#11100d] border-b border-[#15130f]/10 dark:border-[#fbf8f1]/10 sticky top-0 z-40 transition-colors">
         <h1 className="font-clash font-bold text-xl sm:text-[22px] tracking-tight text-[#15130f] dark:text-[#fbf8f1] select-none flex items-center">
           {boardTitle}<span className="text-[#ff5a1f]">.</span>
         </h1>
@@ -2362,28 +2391,20 @@ export function HabitDashboard({
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
-      </header>
 
-      {/* Mobile Menu Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
+        {/* Mobile Menu Drawer (anchored seamlessly below sticky header) */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 lg:hidden"
-            />
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
+              initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="lg:hidden p-3.5 sm:p-4 bg-[#fbf8f1] dark:bg-[#1c1a16] border-b border-[#15130f]/10 dark:border-[#fbf8f1]/10 flex flex-col gap-2 z-40 relative shadow-xl max-h-[85vh] overflow-y-auto"
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:hidden absolute top-full left-0 right-0 p-3.5 sm:p-4 bg-[#fbf8f1] dark:bg-[#1c1a16] border-b border-[#15130f]/10 dark:border-[#fbf8f1]/10 flex flex-col gap-2 shadow-2xl max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain"
             >
               {/* Account Quick Row on Mobile */}
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#f2ecdf] dark:bg-[#11100d] border border-[#15130f]/8 dark:border-[#fbf8f1]/8 mb-1">
-                <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#f2ecdf] dark:bg-[#11100d] border border-[#15130f]/8 dark:border-[#fbf8f1]/8 mb-1">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div className="w-7 h-7 rounded-full bg-[#ff5a1f] text-white flex items-center justify-center font-clash font-bold text-xs shrink-0 shadow-xs">
                     {(personalizedName || userEmail || 'H').charAt(0).toUpperCase()}
                   </div>
@@ -2433,14 +2454,14 @@ export function HabitDashboard({
                     setActiveTab(tab.id as typeof activeTab);
                     setMobileMenuOpen(false);
                   }}
-                  className={`flex items-center gap-3 w-full p-2.5 rounded-xl text-sm font-medium transition-all ${
+                  className={`flex items-center gap-3 w-full p-2.5 rounded-xl text-sm font-medium transition-all text-left ${
                     activeTab === tab.id
                       ? 'bg-[#15130f] dark:bg-[#fbf8f1] text-[#fbf8f1] dark:text-[#15130f] shadow-sm'
                       : 'text-[#15130f]/80 dark:text-[#fbf8f1]/80 hover:bg-[#15130f]/5 dark:hover:bg-[#fbf8f1]/5'
                   }`}
                 >
-                  <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-[#ff5a1f]' : 'text-[#ff5a1f]'}`} />
-                  <span>{tab.label}</span>
+                  <tab.icon className="w-4 h-4 text-[#ff5a1f] shrink-0" />
+                  <span className="truncate">{tab.label}</span>
                 </button>
               ))}
 
@@ -2449,13 +2470,13 @@ export function HabitDashboard({
                   setIsRoadmapOpen(true);
                   setMobileMenuOpen(false);
                 }}
-                className="flex items-center justify-between w-full p-2.5 rounded-xl bg-[#ff5a1f]/10 hover:bg-[#ff5a1f]/15 text-[#ff5a1f] text-sm font-semibold transition-colors mt-0.5"
+                className="flex items-center justify-between gap-2 w-full p-2.5 rounded-xl bg-[#ff5a1f]/10 hover:bg-[#ff5a1f]/15 text-[#ff5a1f] text-sm font-semibold transition-colors mt-0.5"
               >
-                <div className="flex items-center gap-2">
-                  <Rocket className="w-4 h-4" />
-                  <span>v2.0 Evolution Cycle (6 Drops)</span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Rocket className="w-4 h-4 shrink-0" />
+                  <span className="truncate">v2.0 Evolution Cycle (6 Drops)</span>
                 </div>
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4 shrink-0" />
               </button>
 
               <button
@@ -2463,24 +2484,24 @@ export function HabitDashboard({
                   setIsVacationModalOpen(true);
                   setMobileMenuOpen(false);
                 }}
-                className="flex items-center justify-between w-full p-2.5 rounded-xl bg-[#15130f]/5 dark:bg-[#fbf8f1]/5 hover:bg-[#ff5a1f]/10 hover:text-[#ff5a1f] text-[#15130f]/80 dark:text-[#fbf8f1]/80 text-sm font-semibold transition-colors mt-0.5"
+                className="flex items-center justify-between gap-2 w-full p-2.5 rounded-xl bg-[#15130f]/5 dark:bg-[#fbf8f1]/5 hover:bg-[#ff5a1f]/10 hover:text-[#ff5a1f] text-[#15130f]/80 dark:text-[#fbf8f1]/80 text-sm font-semibold transition-colors mt-0.5"
               >
-                <div className="flex items-center gap-2">
-                  <Plane className="w-4 h-4 text-[#ff5a1f]" />
-                  <span>Vacation Mode & Streak Pause</span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Plane className="w-4 h-4 text-[#ff5a1f] shrink-0" />
+                  <span className="truncate">Vacation Mode & Streak Pause</span>
                 </div>
                 {activeVacationToday.inVacation ? (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ff5a1f]/15 text-[#ff5a1f]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ff5a1f]/15 text-[#ff5a1f] shrink-0">
                     Active
                   </span>
                 ) : (
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4 shrink-0" />
                 )}
               </button>
             </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </header>
 
       <main className="flex-1 max-w-[1020px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-7 lg:py-8 flex flex-col gap-3.5 sm:gap-6">
         <AnimatePresence mode="wait" initial={true}>
@@ -2510,13 +2531,13 @@ export function HabitDashboard({
                 </h2>
               </div>
 
-              <div className="flex items-center gap-2 w-auto self-start sm:self-auto">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto self-start sm:self-auto">
                 {drop3Unlocked && (
                   <motion.button
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => handleOpenArmorModal(undefined, 'armor')}
-                    className="inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 min-w-[98px] sm:min-w-[104px] px-3 sm:px-3.5 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-amber-500/30 hover:border-amber-500 text-[#15130f] dark:text-[#fbf8f1] font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-10 sm:min-w-[104px] px-2.5 sm:px-3.5 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-amber-500/30 hover:border-amber-500 text-[#15130f] dark:text-[#fbf8f1] font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer"
                     title="Streak Armor Vault & Rest Cadence Studio"
                   >
                     <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
@@ -2531,7 +2552,7 @@ export function HabitDashboard({
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => handleOpenStackingModal()}
-                    className="inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 min-w-[98px] sm:min-w-[104px] px-3 sm:px-3.5 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/15 dark:border-[#fbf8f1]/15 hover:border-[#ff5a1f]/40 text-[#15130f] dark:text-[#fbf8f1] font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-10 sm:min-w-[104px] px-2.5 sm:px-3.5 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/15 dark:border-[#fbf8f1]/15 hover:border-[#ff5a1f]/40 text-[#15130f] dark:text-[#fbf8f1] font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer"
                     title="Habit Stacking & Dayflows Studio"
                   >
                     <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff5a1f] shrink-0" />
@@ -2544,7 +2565,7 @@ export function HabitDashboard({
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => handleOpenFlexCard('streak')}
-                    className="inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 min-w-[98px] sm:min-w-[104px] px-3 sm:px-3.5 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/15 dark:border-[#fbf8f1]/15 text-[#15130f] dark:text-[#fbf8f1] hover:border-[#ff5a1f]/40 font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-10 sm:min-w-[104px] px-2.5 sm:px-3.5 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/15 dark:border-[#fbf8f1]/15 text-[#15130f] dark:text-[#fbf8f1] hover:border-[#ff5a1f]/40 font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer"
                     title="Design & Export Milestone Flex Cards"
                   >
                     <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff5a1f] shrink-0" />
@@ -2556,7 +2577,7 @@ export function HabitDashboard({
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setIsVacationModalOpen(true)}
-                  className={`inline-flex items-center justify-center gap-1.5 h-9 sm:h-10 px-3 sm:px-3.5 rounded-full border font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-10 px-2.5 sm:px-3.5 rounded-full border font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer ${
                     activeVacationToday.inVacation
                       ? 'bg-[#ff5a1f]/15 border-[#ff5a1f]/40 text-[#ff5a1f]'
                       : 'bg-[#fbf8f1] dark:bg-[#1c1a16] border-[#15130f]/15 dark:border-[#fbf8f1]/15 text-[#15130f] dark:text-[#fbf8f1] hover:border-[#ff5a1f]/40'
@@ -2564,7 +2585,7 @@ export function HabitDashboard({
                   title="Vacation Mode & Streak Pause"
                 >
                   <Plane className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff5a1f] shrink-0" />
-                  <span className="leading-none hidden min-[400px]:inline">
+                  <span className="leading-none">
                     {activeVacationToday.inVacation ? 'On Vacation' : 'Vacation'}
                   </span>
                 </motion.button>
@@ -2600,18 +2621,18 @@ export function HabitDashboard({
               <motion.div
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="w-full rounded-2xl p-4 sm:p-5 bg-linear-to-r from-amber-500/15 via-[#ff5a1f]/10 to-transparent border border-[#ff5a1f]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs"
+                className="w-full rounded-2xl p-3.5 sm:p-5 bg-linear-to-r from-amber-500/15 via-[#ff5a1f]/10 to-transparent border border-[#ff5a1f]/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs"
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#ff5a1f]/15 text-[#ff5a1f] border border-[#ff5a1f]/25 flex items-center justify-center shrink-0">
-                    <Plane className="w-5 h-5" />
+                <div className="flex items-start sm:items-center gap-3 min-w-0 w-full sm:w-auto flex-1">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#ff5a1f]/15 text-[#ff5a1f] border border-[#ff5a1f]/25 flex items-center justify-center shrink-0">
+                    <Plane className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-clash font-semibold text-sm sm:text-base text-[#15130f] dark:text-[#fbf8f1]">
+                      <span className="font-clash font-semibold text-sm sm:text-base text-[#15130f] dark:text-[#fbf8f1] break-words">
                         Vacation Mode Active: {activeVacationToday.vacation.title}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ff5a1f]/15 text-[#ff5a1f] border border-[#ff5a1f]/25">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ff5a1f]/15 text-[#ff5a1f] border border-[#ff5a1f]/25 shrink-0">
                         Streaks Protected 🛡️
                       </span>
                     </div>
@@ -2621,7 +2642,7 @@ export function HabitDashboard({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end shrink-0">
                   <button
                     type="button"
                     onClick={() => setIsVacationModalOpen(true)}
@@ -3138,7 +3159,7 @@ export function HabitDashboard({
                 />
               </div>
             ) : (
-              <div className="rounded-[24px] bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/10 dark:border-[#fbf8f1]/10 p-4 sm:p-6 shadow-framer-card overflow-x-auto">
+              <div className="rounded-[24px] bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/10 dark:border-[#fbf8f1]/10 p-4 sm:p-6 shadow-framer-card">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-5">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <h3 className="font-clash font-semibold text-lg sm:text-xl text-[#15130f] dark:text-[#fbf8f1]">
@@ -3171,135 +3192,199 @@ export function HabitDashboard({
 
                 {/* Mobile Swipe Hint */}
                 <div className="flex items-center justify-between text-xs text-[#15130f]/50 dark:text-[#fbf8f1]/50 sm:hidden mb-2.5 font-medium">
-                  <span>← Swipe across 31 days →</span>
+                  <span>← Swipe across {daysInSelectedMonth} days →</span>
                 </div>
 
-                {/* Interactive Monthly Table with Checkbox Toggles & Sticky Habit Column */}
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-[#15130f]/10 dark:border-[#fbf8f1]/10 text-[#15130f]/60 dark:text-[#fbf8f1]/60">
-                      <th className="sticky left-0 z-20 bg-[#fbf8f1] dark:bg-[#1c1a16] py-2.5 pr-4 pl-1 font-semibold min-w-[125px] sm:min-w-[150px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] dark:shadow-[2px_0_5px_-2px_rgba(0,0,0,0.4)]">
-                        Habit
-                      </th>
-                      {Array.from({ length: daysInSelectedMonth }).map((_, i) => (
-                        <th key={i} className="p-1 text-center font-semibold w-7">
-                          {i + 1}
+                {/* Interactive Monthly Table (zero left padding on scroller + border-separate fixes sticky left column leak) */}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-separate border-spacing-0">
+                    <thead>
+                      <tr className="text-[#15130f]/60 dark:text-[#fbf8f1]/60">
+                        <th className="sticky left-0 z-20 bg-[#fbf8f1] dark:bg-[#1c1a16] py-2.5 pr-3 pl-0 font-semibold border-b border-r border-[#15130f]/10 dark:border-[#fbf8f1]/10 shadow-[4px_0_8px_-4px_rgba(21,19,15,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)]">
+                          <div className="w-[125px] sm:w-[170px] truncate">Habit</div>
                         </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {habits.map((h) => (
-                      <tr key={h.id} className="border-b border-[#15130f]/5 dark:border-[#fbf8f1]/5 hover:bg-[#15130f]/2 transition-colors">
-                        <td className="sticky left-0 z-10 bg-[#fbf8f1] dark:bg-[#1c1a16] py-3 pr-4 pl-1 font-semibold text-[#15130f] dark:text-[#fbf8f1] truncate max-w-[125px] sm:max-w-[150px] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] dark:shadow-[2px_0_5px_-2px_rgba(0,0,0,0.4)]">
-                          {h.title}
-                        </td>
                         {Array.from({ length: daysInSelectedMonth }).map((_, i) => {
                           const mm = String(selectedMonth + 1).padStart(2, '0');
                           const dd = String(i + 1).padStart(2, '0');
-                          const dateKey = `${selectedYear}-${mm}-${dd}`;
-                          const isDone = Boolean(h.logs?.[dateKey]);
-                          const isFrozen = Boolean(h.frozenLogs?.[dateKey]);
-                          const isRest = isHabitRestDay(h.cadence, dateKey);
-                          const isVacation = isDateInVacation(dateKey, vacations, h.id).inVacation;
-                          const isCellToday = dateKey === todayStr;
-
-                          const cellDate = new Date(Date.UTC(selectedYear, selectedMonth, i + 1));
-                          const now = new Date();
-                          const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-                          const diffDays = Math.round((todayUTC.getTime() - cellDate.getTime()) / (1000 * 60 * 60 * 24));
-                          const isFuture = diffDays < 0;
-                          const isExpired = diffDays > 3;
-                          const isEditable = !isFuture && !isExpired && !isGuestMode;
-
-                          let titleText = `${h.title} on ${dateKey}: ${isDone ? 'Done' : 'Incomplete'}`;
-                          if (isGuestMode) {
-                            titleText = `${h.title} on ${dateKey}: Sign in required to log habits`;
-                          } else if (isFrozen) {
-                            titleText = `${h.title} on ${dateKey}: Protected with Streak Armor (0 streak lost)`;
-                          } else if (!isDone && isVacation) {
-                            titleText = `${h.title} on ${dateKey}: Protected by Vacation Mode (Streak preserved). Tap to log bonus.`;
-                          } else if (!isDone && isRest) {
-                            titleText = `${h.title} on ${dateKey}: Scheduled Rest Day (Streak preserved). Tap to log bonus.`;
-                          } else if (isFuture) {
-                            titleText = `${h.title} on ${dateKey}: Future date locked`;
-                          } else if (isExpired) {
-                            titleText = `${h.title} on ${dateKey}: ${isDone ? 'Completed' : 'Missed'} (Locked after 72h)`;
-                          }
-                          let cellButtonClasses = 'w-[22px] h-[22px] sm:w-6 sm:h-6 rounded-[7px] transition-all inline-flex items-center justify-center shrink-0 ';
-                          if (isDone) {
-                            cellButtonClasses += isEditable
-                              ? 'bg-[#ff5a1f] hover:bg-[#e04a12] text-white shadow-sm cursor-pointer hover:scale-110 active:scale-95'
-                              : 'bg-[#ff5a1f] text-white cursor-not-allowed shadow-xs';
-                          } else if (isFrozen) {
-                            cellButtonClasses += 'bg-amber-500/20 text-amber-500 border border-amber-500/50 shadow-sm hover:scale-110 cursor-pointer active:scale-95';
-                          } else if (isVacation) {
-                            cellButtonClasses += isEditable
-                              ? 'bg-amber-500/10 dark:bg-amber-500/15 border border-dashed border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 cursor-pointer hover:scale-110 active:scale-95'
-                              : 'bg-amber-500/5 border border-dashed border-amber-500/25 text-amber-600/50 cursor-not-allowed';
-                          } else if (isRest) {
-                            cellButtonClasses += isEditable
-                              ? 'bg-sky-500/5 dark:bg-sky-500/10 border border-dashed border-sky-500/35 text-sky-500/70 hover:bg-sky-500/20 hover:border-sky-500/60 cursor-pointer hover:scale-110 active:scale-95'
-                              : 'bg-sky-500/5 border border-dashed border-sky-500/20 text-sky-500/40 cursor-not-allowed';
-                          } else {
-                            if (isFuture) {
-                              cellButtonClasses += 'opacity-25 cursor-not-allowed bg-[#15130f]/3 dark:bg-[#fbf8f1]/4 border border-dashed border-[#15130f]/15 dark:border-[#fbf8f1]/15';
-                            } else if (!isEditable) {
-                              cellButtonClasses += 'cursor-not-allowed bg-[#15130f]/6 dark:bg-[#fbf8f1]/8 border border-[#15130f]/10 dark:border-[#fbf8f1]/10';
-                            } else {
-                              cellButtonClasses += 'cursor-pointer bg-[#15130f]/8 dark:bg-[#fbf8f1]/10 hover:bg-[#ff5a1f]/20 hover:border-[#ff5a1f]/40 border border-[#15130f]/10 dark:border-[#fbf8f1]/10 hover:scale-110 active:scale-95';
-                            }
-                          }
-                          if (isCellToday) {
-                            cellButtonClasses += ' ring-2 ring-[#ff5a1f] ring-offset-1 dark:ring-offset-[#1c1a16]';
-                          }
-
+                          const colDateKey = `${selectedYear}-${mm}-${dd}`;
+                          const isColToday = colDateKey === todayStr;
                           return (
-                            <td key={i} className="p-1 text-center">
-                              {/* Drop 5: Numeric stepper cell for numeric/duration habits */}
-                              {isNumericGoalFor(h) && drop5Unlocked && !isFrozen && !isFuture && !isExpired ? (
-                                <NumericGoalInputCompact
-                                  habitId={h.id}
-                                  habitTitle={h.title}
-                                  currentValue={h.numericLogs?.[dateKey] ?? 0}
-                                  targetValue={h.target_value ?? 0}
-                                  unit={h.target_unit ?? ''}
-                                  quickPresets={deriveQuickPresets(h.target_value ?? 0)}
-                                  step={deriveStepForUnit(h.target_unit ?? '', undefined)}
-                                  color={h.color_theme || '#ff5a1f'}
-                                  onUpdate={(hid, newValue) => handleLogNumericHabit(hid, newValue, dateKey)}
-                                  isDisabled={!isEditable}
-                                />
-                              ) : (
+                            <th
+                              key={i}
+                              className="py-2 px-1 text-center font-semibold min-w-[32px] sm:min-w-[34px] border-b border-[#15130f]/10 dark:border-[#fbf8f1]/10"
+                            >
+                              <span
+                                className={
+                                  isColToday
+                                    ? 'inline-flex items-center justify-center w-6 h-5 rounded-md bg-[#ff5a1f] text-white font-bold text-[11px]'
+                                    : ''
+                                }
+                              >
+                                {i + 1}
+                              </span>
+                            </th>
+                          );
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {habits.map((h) => (
+                        <tr key={h.id} className="group hover:bg-[#15130f]/2 dark:hover:bg-[#fbf8f1]/2 transition-colors">
+                          <td className="sticky left-0 z-10 bg-[#fbf8f1] dark:bg-[#1c1a16] py-2.5 pr-3 pl-0 font-semibold text-[#15130f] dark:text-[#fbf8f1] border-b border-r border-[#15130f]/8 dark:border-[#fbf8f1]/8 shadow-[4px_0_8px_-4px_rgba(21,19,15,0.08)] dark:shadow-[4px_0_8px_-4px_rgba(0,0,0,0.45)]">
+                            <div className="w-[125px] sm:w-[170px] truncate" title={h.title}>
+                              {h.title}
+                            </div>
+                          </td>
+                          {Array.from({ length: daysInSelectedMonth }).map((_, i) => {
+                            const mm = String(selectedMonth + 1).padStart(2, '0');
+                            const dd = String(i + 1).padStart(2, '0');
+                            const dateKey = `${selectedYear}-${mm}-${dd}`;
+                            const isNumeric = isNumericGoalFor(h) && drop5Unlocked;
+                            const numericVal = h.numericLogs?.[dateKey] ?? 0;
+                            const numericTarget = h.target_value ?? 0;
+                            const numericUnit = h.target_unit ?? '';
+                            const numericPct =
+                              numericTarget > 0 ? Math.min(100, Math.round((numericVal / numericTarget) * 100)) : 0;
+
+                            const isDone = Boolean(h.logs?.[dateKey]);
+                            const isFrozen = Boolean(h.frozenLogs?.[dateKey]);
+                            const isRest = isHabitRestDay(h.cadence, dateKey);
+                            const isVacation = isDateInVacation(dateKey, vacations, h.id).inVacation;
+                            const isCellToday = dateKey === todayStr;
+                            const isNumericPartial = isNumeric && !isDone && !isFrozen && numericVal > 0;
+
+                            const cellDate = new Date(Date.UTC(selectedYear, selectedMonth, i + 1));
+                            const now = new Date();
+                            const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+                            const diffDays = Math.round((todayUTC.getTime() - cellDate.getTime()) / (1000 * 60 * 60 * 24));
+                            const isFuture = diffDays < 0;
+                            const isExpired = diffDays > 3;
+                            const isEditable = !isFuture && !isExpired && !isGuestMode;
+
+                            let titleText = `${h.title} on ${dateKey}: ${isDone ? 'Done' : 'Incomplete'}`;
+                            if (isNumeric && !isFuture) {
+                              titleText = `${h.title} on ${dateKey}: ${numericVal} / ${numericTarget} ${numericUnit}`.trim() +
+                                (isGuestMode
+                                  ? ' (Sign in required)'
+                                  : isFrozen
+                                  ? ' (Protected with Streak Armor)'
+                                  : isEditable
+                                  ? ' (Click to edit)'
+                                  : ' (Locked after 72h)');
+                            } else if (isGuestMode) {
+                              titleText = `${h.title} on ${dateKey}: Sign in required to log habits`;
+                            } else if (isFrozen) {
+                              titleText = `${h.title} on ${dateKey}: Protected with Streak Armor (0 streak lost)`;
+                            } else if (!isDone && isVacation) {
+                              titleText = `${h.title} on ${dateKey}: Protected by Vacation Mode (Streak preserved). Tap to log bonus.`;
+                            } else if (!isDone && isRest) {
+                              titleText = `${h.title} on ${dateKey}: Scheduled Rest Day (Streak preserved). Tap to log bonus.`;
+                            } else if (isFuture) {
+                              titleText = `${h.title} on ${dateKey}: Future date locked`;
+                            } else if (isExpired) {
+                              titleText = `${h.title} on ${dateKey}: ${isDone ? 'Completed' : 'Missed'} (Locked after 72h)`;
+                            }
+
+                            let cellButtonClasses =
+                              'relative overflow-hidden w-6 h-6 sm:w-[26px] sm:h-[26px] rounded-[7px] transition-all inline-flex items-center justify-center shrink-0 ';
+                            if (isDone) {
+                              cellButtonClasses += isEditable
+                                ? 'bg-[#ff5a1f] hover:bg-[#e04a12] text-white shadow-sm cursor-pointer hover:scale-110 active:scale-95'
+                                : 'bg-[#ff5a1f] text-white cursor-not-allowed shadow-xs';
+                            } else if (isFrozen) {
+                              cellButtonClasses +=
+                                'bg-amber-500/20 text-amber-500 border border-amber-500/50 shadow-sm hover:scale-110 cursor-pointer active:scale-95';
+                            } else if (isNumericPartial) {
+                              cellButtonClasses += isEditable
+                                ? 'bg-[#ff5a1f]/10 dark:bg-[#ff5a1f]/15 border border-[#ff5a1f]/45 text-[#ff5a1f] cursor-pointer hover:scale-110 active:scale-95'
+                                : 'bg-[#ff5a1f]/10 border border-[#ff5a1f]/30 text-[#ff5a1f] cursor-not-allowed';
+                            } else if (isVacation) {
+                              cellButtonClasses += isEditable
+                                ? 'bg-amber-500/10 dark:bg-amber-500/15 border border-dashed border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 cursor-pointer hover:scale-110 active:scale-95'
+                                : 'bg-amber-500/5 border border-dashed border-amber-500/25 text-amber-600/50 cursor-not-allowed';
+                            } else if (isRest) {
+                              cellButtonClasses += isEditable
+                                ? 'bg-sky-500/5 dark:bg-sky-500/10 border border-dashed border-sky-500/35 text-sky-500/70 hover:bg-sky-500/20 hover:border-sky-500/60 cursor-pointer hover:scale-110 active:scale-95'
+                                : 'bg-sky-500/5 border border-dashed border-sky-500/20 text-sky-500/40 cursor-not-allowed';
+                            } else {
+                              if (isFuture) {
+                                cellButtonClasses +=
+                                  'opacity-25 cursor-not-allowed bg-[#15130f]/3 dark:bg-[#fbf8f1]/4 border border-dashed border-[#15130f]/15 dark:border-[#fbf8f1]/15';
+                              } else if (!isEditable) {
+                                cellButtonClasses +=
+                                  'cursor-not-allowed bg-[#15130f]/6 dark:bg-[#fbf8f1]/8 border border-[#15130f]/10 dark:border-[#fbf8f1]/10';
+                              } else {
+                                cellButtonClasses +=
+                                  'cursor-pointer bg-[#15130f]/8 dark:bg-[#fbf8f1]/10 hover:bg-[#ff5a1f]/20 hover:border-[#ff5a1f]/40 border border-[#15130f]/10 dark:border-[#fbf8f1]/10 hover:scale-110 active:scale-95';
+                              }
+                            }
+                            if (isCellToday) {
+                              cellButtonClasses += ' ring-2 ring-[#ff5a1f] ring-offset-1 dark:ring-offset-[#1c1a16]';
+                            }
+
+                            return (
+                              <td
+                                key={i}
+                                className="p-1.5 text-center border-b border-[#15130f]/8 dark:border-[#fbf8f1]/8"
+                              >
                                 <button
+                                  type="button"
                                   onClick={(e) => {
                                     if (isFrozen) {
                                       handleOpenArmorModal(h.id, 'armor');
+                                    } else if (isNumeric) {
+                                      if (!isEditable) {
+                                        if (isGuestMode) {
+                                          toast.info('Sign in required', {
+                                            description: 'Sign in to log numeric progress for past or current dates.',
+                                          });
+                                          setIsAuthModalOpen(true);
+                                        } else if (isFuture) {
+                                          toast.error('Cannot log progress for future dates');
+                                        } else if (isExpired) {
+                                          toast.info('72h edit window expired', {
+                                            description: 'Dates older than 3 days are locked.',
+                                          });
+                                        }
+                                        return;
+                                      }
+                                      setMatrixNumericCell({ habitId: h.id, dateKey });
+                                      setMatrixNumericInput(String(numericVal));
                                     } else {
                                       handleToggleHabit(h.id, e, dateKey);
                                     }
                                   }}
                                   className={cellButtonClasses}
                                   title={titleText}
+                                  aria-label={titleText}
                                 >
+                                  {isNumericPartial && (
+                                    <span
+                                      aria-hidden="true"
+                                      className="absolute inset-x-0 bottom-0 bg-[#ff5a1f]/55 transition-all"
+                                      style={{ height: `${Math.max(18, numericPct)}%` }}
+                                    />
+                                  )}
                                   {isDone ? (
-                                    <Check className="w-3.5 h-3.5 text-white stroke-[3.5] shrink-0" />
+                                    <Check className="w-3.5 h-3.5 text-white stroke-[3.5] shrink-0 relative z-10" />
                                   ) : isFrozen ? (
-                                    <Shield className="w-3 h-3 text-amber-500 fill-amber-500 shrink-0" />
+                                    <Shield className="w-3 h-3 text-amber-500 fill-amber-500 shrink-0 relative z-10" />
+                                  ) : isNumericPartial ? (
+                                    <Hash className="w-2.5 h-2.5 text-[#15130f] dark:text-[#fbf8f1] shrink-0 relative z-10 opacity-75" />
                                   ) : isVacation ? (
-                                    <Plane className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                                    <Plane className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400 shrink-0 relative z-10" />
                                   ) : isRest ? (
-                                    <Coffee className="w-2.5 h-2.5 text-sky-500/70 shrink-0" />
+                                    <Coffee className="w-2.5 h-2.5 text-sky-500/70 shrink-0 relative z-10" />
                                   ) : null}
                                 </button>
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </motion.section>
@@ -4325,6 +4410,149 @@ export function HabitDashboard({
           isGuestMode={isGuestMode}
         />
       )}
+
+      {/* Monthly Matrix Numeric Goal Quick-Edit Modal */}
+      {matrixNumericCell && (() => {
+        const targetHabit = habits.find((h) => h.id === matrixNumericCell.habitId);
+        if (!targetHabit) return null;
+        const targetVal = targetHabit.target_value ?? 0;
+        const unitLabel = targetHabit.target_unit ?? '';
+        const stepSize = deriveStepForUnit(unitLabel, undefined);
+        const parsedVal = Math.max(0, Math.min(999999, Math.round(parseFloat(matrixNumericInput) || 0)));
+        const pct = targetVal > 0 ? Math.min(100, Math.round((parsedVal / targetVal) * 100)) : 0;
+
+        const saveAndClose = async (valueToSave: number) => {
+          const clamped = Math.max(0, Math.min(999999, Math.round(valueToSave)));
+          setMatrixNumericCell(null);
+          await handleLogNumericHabit(targetHabit.id, clamped, matrixNumericCell.dateKey);
+        };
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setMatrixNumericCell(null);
+            }}
+            className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs font-archivo"
+          >
+            <div className="w-full max-w-sm rounded-[24px] bg-[#fbf8f1] dark:bg-[#181612] border border-[#15130f]/15 dark:border-[#fbf8f1]/15 shadow-2xl p-5 text-[#15130f] dark:text-[#fbf8f1] space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#ff5a1f]">
+                    {matrixNumericCell.dateKey}
+                  </span>
+                  <h4 className="font-clash font-semibold text-base sm:text-lg truncate">
+                    {targetHabit.title}
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMatrixNumericCell(null)}
+                  aria-label="Close progress editor"
+                  className="p-1.5 rounded-full text-[#15130f]/50 hover:text-[#15130f] dark:text-[#fbf8f1]/50 dark:hover:text-[#fbf8f1] hover:bg-[#15130f]/5 dark:hover:bg-[#fbf8f1]/5 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setMatrixNumericInput(String(Math.max(0, parsedVal - stepSize)))}
+                  className="w-10 h-10 rounded-xl bg-[#15130f]/8 dark:bg-[#fbf8f1]/10 hover:bg-[#15130f]/15 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                  title={`-${stepSize}`}
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-baseline gap-1.5">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={999999}
+                    autoFocus
+                    onFocus={(e) => e.target.select()}
+                    value={matrixNumericInput}
+                    onChange={(e) => setMatrixNumericInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        saveAndClose(parsedVal);
+                      } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        setMatrixNumericCell(null);
+                      }
+                    }}
+                    className="w-24 text-center font-clash font-bold text-2xl py-1.5 px-2 rounded-xl bg-[#f2ecdf] dark:bg-[#11100d] border border-[#ff5a1f]/50 focus:border-[#ff5a1f] outline-hidden"
+                  />
+                  <span className="text-xs font-medium text-[#15130f]/60 dark:text-[#fbf8f1]/60 shrink-0">
+                    / {targetVal} {unitLabel}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setMatrixNumericInput(String(Math.min(999999, parsedVal + stepSize)))}
+                  className="w-10 h-10 rounded-xl bg-[#15130f]/8 dark:bg-[#fbf8f1]/10 hover:bg-[#15130f]/15 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                  title={`+${stepSize}`}
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="w-full h-2 rounded-full bg-[#15130f]/10 dark:bg-[#fbf8f1]/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#ff5a1f] transition-all duration-200"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+
+              {targetVal > 0 && (
+                <div className="grid grid-cols-4 gap-1.5">
+                  {[
+                    { label: '0', value: 0 },
+                    { label: '25%', value: Math.round(targetVal * 0.25) },
+                    { label: '50%', value: Math.round(targetVal * 0.5) },
+                    { label: 'Goal', value: targetVal },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => setMatrixNumericInput(String(preset.value))}
+                      className={`py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                        parsedVal === preset.value
+                          ? 'bg-[#ff5a1f]/15 border-[#ff5a1f]/40 text-[#ff5a1f]'
+                          : 'bg-[#15130f]/5 dark:bg-[#fbf8f1]/5 border-[#15130f]/10 dark:border-[#fbf8f1]/10 hover:border-[#ff5a1f]/40'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setMatrixNumericCell(null)}
+                  className="px-4 py-2 rounded-full text-xs font-semibold bg-[#15130f]/8 dark:bg-[#fbf8f1]/10 hover:bg-[#15130f]/15 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => saveAndClose(parsedVal)}
+                  className="px-5 py-2 rounded-full text-xs font-semibold bg-[#ff5a1f] hover:bg-[#e04a12] text-white shadow-sm cursor-pointer"
+                >
+                  Save ({pct}%)
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

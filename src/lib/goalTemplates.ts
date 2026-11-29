@@ -354,11 +354,11 @@ export function calculateProgress(current: number, target: number): number {
  * Get color for progress percentage
  */
 export function getProgressColor(percentage: number): string {
-  if (percentage >= 100) return '#10B981'; // green
-  if (percentage >= 75) return '#22C55E'; // light green
-  if (percentage >= 50) return '#F59E0B'; // amber
-  if (percentage >= 25) return '#F97316'; // orange
-  return '#EF4444'; // red
+  if (percentage >= 100) return '#ff5a1f'; // brand flame orange on completion
+  if (percentage >= 75) return '#f97316'; // warm orange
+  if (percentage >= 50) return '#f59e0b'; // warm amber
+  if (percentage >= 25) return '#d97706'; // deep amber
+  return '#ef4444'; // alert red when below 25%
 }
 
 /**
