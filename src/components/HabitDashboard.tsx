@@ -3793,24 +3793,6 @@ export function HabitDashboard({
                 </button>
               </div>
 
-              {/* v2.0 Roadmap Teaser */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-t border-[#15130f]/10 dark:border-[#fbf8f1]/10">
-                <div>
-                  <h4 className="font-semibold text-sm text-[#15130f] dark:text-[#fbf8f1]">
-                    v2.0 Evolution Cycle
-                  </h4>
-                  <p className="text-xs text-[#15130f]/60 dark:text-[#fbf8f1]/60">
-                    Explore all 6 future releases and upcoming feature milestones
-                  </p>
-                </div>
-                <button
-                  onClick={() => setIsRoadmapOpen(true)}
-                  className="self-start sm:self-auto px-4 py-2 rounded-full bg-[#ff5a1f]/10 text-[#ff5a1f] border border-[#ff5a1f]/20 text-[13px] font-semibold hover:bg-[#ff5a1f] hover:text-white transition-all cursor-pointer"
-                >
-                  View 6 Drops
-                </button>
-              </div>
-
               {/* Account Controls */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#15130f]/10 dark:border-[#fbf8f1]/10">
                 {isGuestMode ? (
