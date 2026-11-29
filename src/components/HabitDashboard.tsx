@@ -2520,24 +2520,24 @@ export function HabitDashboard({
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.28, delay: 0.04 }}
-                className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-2.5 sm:gap-4 w-full"
+                className="flex flex-col xl:flex-row items-start xl:items-end justify-between gap-2.5 sm:gap-3 xl:gap-4 w-full"
               >
-              <div className="flex flex-col gap-0.5 sm:gap-1.5 min-w-0">
+              <div className="flex flex-col gap-0.5 sm:gap-1 min-w-0">
                 <p className="text-[11px] sm:text-[12.5px] font-semibold tracking-[0.08em] uppercase text-[#15130f]/60 dark:text-[#fbf8f1]/60 font-archivo truncate">
                   {headerDateString}
                 </p>
-                <h2 className="font-clash font-semibold text-2xl min-[380px]:text-[28px] sm:text-[36px] lg:text-[38px] tracking-[-0.02em] leading-tight text-[#15130f] dark:text-[#fbf8f1] break-words">
+                <h2 className="font-clash font-semibold text-2xl min-[380px]:text-[28px] sm:text-[32px] xl:text-[34px] tracking-[-0.02em] leading-tight text-[#15130f] dark:text-[#fbf8f1] break-words">
                   {headerTitle}
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto self-start sm:self-auto">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 w-full xl:w-auto self-start xl:self-auto shrink-0">
                 {drop3Unlocked && (
                   <motion.button
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => handleOpenArmorModal(undefined, 'armor')}
-                    className="inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-10 sm:min-w-[104px] px-2.5 sm:px-3.5 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-amber-500/30 hover:border-amber-500 text-[#15130f] dark:text-[#fbf8f1] font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-9.5 px-2.5 sm:px-3 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-amber-500/30 hover:border-amber-500 text-[#15130f] dark:text-[#fbf8f1] font-semibold text-xs sm:text-[12.5px] shadow-sm transition-all shrink-0 cursor-pointer whitespace-nowrap"
                     title="Streak Armor Vault & Rest Cadence Studio"
                   >
                     <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
@@ -2552,7 +2552,7 @@ export function HabitDashboard({
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => handleOpenStackingModal()}
-                    className="inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-10 sm:min-w-[104px] px-2.5 sm:px-3.5 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/15 dark:border-[#fbf8f1]/15 hover:border-[#ff5a1f]/40 text-[#15130f] dark:text-[#fbf8f1] font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-9.5 px-2.5 sm:px-3 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/15 dark:border-[#fbf8f1]/15 hover:border-[#ff5a1f]/40 text-[#15130f] dark:text-[#fbf8f1] font-semibold text-xs sm:text-[12.5px] shadow-sm transition-all shrink-0 cursor-pointer whitespace-nowrap"
                     title="Habit Stacking & Dayflows Studio"
                   >
                     <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff5a1f] shrink-0" />
@@ -2565,7 +2565,7 @@ export function HabitDashboard({
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
                     onClick={() => handleOpenFlexCard('streak')}
-                    className="inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-10 sm:min-w-[104px] px-2.5 sm:px-3.5 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/15 dark:border-[#fbf8f1]/15 text-[#15130f] dark:text-[#fbf8f1] hover:border-[#ff5a1f]/40 font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-9.5 px-2.5 sm:px-3 rounded-full bg-[#fbf8f1] dark:bg-[#1c1a16] border border-[#15130f]/15 dark:border-[#fbf8f1]/15 hover:border-[#ff5a1f]/40 text-[#15130f] dark:text-[#fbf8f1] font-semibold text-xs sm:text-[12.5px] shadow-sm transition-all shrink-0 cursor-pointer whitespace-nowrap"
                     title="Design & Export Milestone Flex Cards"
                   >
                     <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ff5a1f] shrink-0" />
@@ -2577,7 +2577,7 @@ export function HabitDashboard({
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setIsVacationModalOpen(true)}
-                  className={`inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-10 px-2.5 sm:px-3.5 rounded-full border font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 h-8.5 sm:h-9.5 px-2.5 sm:px-3 rounded-full border font-semibold text-xs sm:text-[12.5px] shadow-sm transition-all shrink-0 cursor-pointer whitespace-nowrap ${
                     activeVacationToday.inVacation
                       ? 'bg-[#ff5a1f]/15 border-[#ff5a1f]/40 text-[#ff5a1f]'
                       : 'bg-[#fbf8f1] dark:bg-[#1c1a16] border-[#15130f]/15 dark:border-[#fbf8f1]/15 text-[#15130f] dark:text-[#fbf8f1] hover:border-[#ff5a1f]/40'
@@ -2594,7 +2594,7 @@ export function HabitDashboard({
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={handleOpenCreateModal}
-                  className="hidden sm:inline-flex items-center justify-center gap-1.5 sm:gap-2 h-10 px-4 sm:px-5 rounded-full bg-[#ff5a1f] hover:bg-[#e04a12] text-[#fbf8f1] font-semibold text-xs sm:text-[14px] shadow-sm transition-all shrink-0 cursor-pointer"
+                  className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9.5 px-3.5 sm:px-4 rounded-full bg-[#ff5a1f] hover:bg-[#e04a12] text-[#fbf8f1] font-semibold text-xs sm:text-[13px] shadow-sm transition-all shrink-0 cursor-pointer whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
                   <span className="leading-none">New habit</span>
