@@ -25,7 +25,6 @@ import {
   MoreVertical,
   Trash2,
   ChevronRight,
-  Rocket,
   CheckCircle2,
   User,
   LogOut,
@@ -121,8 +120,6 @@ import { VacationModal } from '@/components/VacationModal';
 import { NotesSection } from '@/components/NotesSection';
 import { YearHeatmapMatrix } from '@/components/YearHeatmapMatrix';
 import { ChallengeBanner } from '@/components/ChallengeBanner';
-import { UpcomingUpdateModal } from '@/components/UpcomingUpdateModal';
-import { UpcomingReleaseToast } from '@/components/UpcomingReleaseToast';
 import { StreakArmorAnnouncementToast } from '@/components/StreakArmorAnnouncementToast';
 import { DayflowAnnouncementToast } from '@/components/DayflowAnnouncementToast';
 import { NumericGoalsAnnouncementToast } from '@/components/NumericGoalsAnnouncementToast';
@@ -258,7 +255,6 @@ export function HabitDashboard({
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isChallengeModalOpen, setIsChallengeModalOpen] = useState(false);
   const [isActiveChallengeModalOpen, setIsActiveChallengeModalOpen] = useState(false);
-  const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
   const [isSignOutModalOpen, setIsSignOutModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -277,9 +273,8 @@ export function HabitDashboard({
     ) => {
       if (!isDrop2Unlocked()) {
         toast.info('Drop 2: Milestone Flex Cards', {
-          description: 'Milestone Flex Cards release on October 17th! Opening roadmap...',
+          description: 'Milestone Flex Cards release on October 17th!',
         });
-        setIsRoadmapOpen(true);
         return;
       }
       setFlexCardInitialMode(cardMode);
@@ -301,9 +296,8 @@ export function HabitDashboard({
     (habitId?: string, tab: 'armor' | 'cadence' = 'armor', showGuide: boolean = false) => {
       if (!isDrop3Unlocked()) {
         toast.info('Drop 3: Streak Armor & Rest Cadence', {
-          description: 'Streak Armor & Rest Cadence release on October 24th! Opening roadmap...',
+          description: 'Streak Armor & Rest Cadence release on October 24th!',
         });
-        setIsRoadmapOpen(true);
         return;
       }
       setArmorInitialHabitId(habitId);
@@ -485,9 +479,8 @@ export function HabitDashboard({
   const handleOpenStackingModal = useCallback((habitId?: string, showGuide: boolean = false) => {
     if (!isDrop4Unlocked()) {
       toast.info('Drop 4: Habit Stacking & Dayflows', {
-        description: 'Habit Stacking & Dayflows release on October 31st! Opening roadmap...',
+        description: 'Habit Stacking & Dayflows release on October 31st!',
       });
-      setIsRoadmapOpen(true);
       return;
     }
     setStackingInitialHabitId(habitId);
@@ -780,7 +773,7 @@ export function HabitDashboard({
 
   // One-time prompt for authenticated users who do not have their personal name configured yet
   useEffect(() => {
-    if (isGuestMode || !userId || isRoadmapOpen) return;
+    if (isGuestMode || !userId) return;
 
     const hasFirstName = Boolean(userFirstName && userFirstName.trim());
     let hasDismissed = false;
@@ -796,7 +789,7 @@ export function HabitDashboard({
       }, 700);
       return () => clearTimeout(timer);
     }
-  }, [isGuestMode, userId, userFirstName, isRoadmapOpen]);
+  }, [isGuestMode, userId, userFirstName]);
 
   const handleManualShuffleQuote = () => {
     // Reset elapsed timer completely to zero so it restarts from the beginning
@@ -2112,9 +2105,6 @@ export function HabitDashboard({
         }}
       />
 
-      {/* Floating Upcoming Release Toast */}
-      <UpcomingReleaseToast onOpenRoadmap={() => setIsRoadmapOpen(true)} />
-
       {/* Drop 3 Announcement Toast (First visit after update) */}
       <StreakArmorAnnouncementToast
         onOpenGuide={() => handleOpenArmorModal(undefined, 'armor', true)}
@@ -2126,14 +2116,10 @@ export function HabitDashboard({
       />
 
       {/* Drop 5 Announcement Toast (First visit after Nov 7) */}
-      <NumericGoalsAnnouncementToast
-        onOpenRoadmap={() => setIsRoadmapOpen(true)}
-      />
+      <NumericGoalsAnnouncementToast />
 
       {/* Drop 6 Announcement Toast (First visit after Nov 14) */}
-      <OfflineSyncAnnouncementToast
-        onOpenRoadmap={() => setIsRoadmapOpen(true)}
-      />
+      <OfflineSyncAnnouncementToast />
 
       {/* Drop 6: Offline status banner */}
       <OfflineStatusBar
@@ -2355,13 +2341,6 @@ export function HabitDashboard({
           </button>
 
           <button
-            onClick={() => setIsRoadmapOpen(true)}
-            className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#ff5a1f]/10 text-[#ff5a1f] text-[10px] sm:text-[10.5px] font-bold tracking-tight hover:bg-[#ff5a1f]/15 transition-colors cursor-pointer"
-          >
-            v2.0
-          </button>
-
-          <button
             onClick={handleOpenCreateModal}
             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#ff5a1f] hover:bg-[#e04a12] text-white text-xs sm:text-[12.5px] font-semibold shadow-sm transition-all cursor-pointer active:scale-95"
           >
@@ -2450,20 +2429,6 @@ export function HabitDashboard({
                   <span className="truncate">{tab.label}</span>
                 </button>
               ))}
-
-              <button
-                onClick={() => {
-                  setIsRoadmapOpen(true);
-                  setMobileMenuOpen(false);
-                }}
-                className="flex items-center justify-between gap-2 w-full p-2.5 rounded-xl bg-[#ff5a1f]/10 hover:bg-[#ff5a1f]/15 text-[#ff5a1f] text-sm font-semibold transition-colors mt-0.5"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <Rocket className="w-4 h-4 shrink-0" />
-                  <span className="truncate">v2.0 Evolution Cycle (6 Drops)</span>
-                </div>
-                <ChevronRight className="w-4 h-4 shrink-0" />
-              </button>
 
               <button
                 onClick={() => {
@@ -3121,9 +3086,8 @@ export function HabitDashboard({
                     type="button"
                     onClick={() => {
                       toast.info('Drop 1: Master Heatmap', {
-                        description: 'The 365/366-Day Heatmap releases on October 10th! Opening roadmap...',
+                        description: 'The 365/366-Day Heatmap releases on October 10th!',
                       });
-                      setIsRoadmapOpen(true);
                     }}
                     className="px-3.5 py-1.5 rounded-full text-[13px] sm:text-[13.5px] font-semibold text-[#15130f]/60 dark:text-[#fbf8f1]/60 hover:text-[#ff5a1f] dark:hover:text-[#ff5a1f] transition-all cursor-pointer flex items-center gap-1.5"
                     title="Drop 1: Releasing October 10th, 2026"
@@ -4200,14 +4164,6 @@ export function HabitDashboard({
           isOpen={isAuthModalOpen}
           onClose={() => setIsAuthModalOpen(false)}
           defaultMode="signup"
-        />
-      )}
-
-      {/* Upcoming v2.0 Roadmap Modal */}
-      {isRoadmapOpen && (
-        <UpcomingUpdateModal
-          isOpen={isRoadmapOpen}
-          onClose={() => setIsRoadmapOpen(false)}
         />
       )}
 

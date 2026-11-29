@@ -2,16 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, X, WifiOff, RefreshCw } from 'lucide-react';
+import { X, WifiOff, RefreshCw } from 'lucide-react';
 import { isDrop6Unlocked, DROP_5_RELEASE_DATE } from '@/config/releases';
 
 interface OfflineSyncAnnouncementToastProps {
-  onOpenRoadmap: () => void;
   suppressed?: boolean;
 }
 
 export function OfflineSyncAnnouncementToast({
-  onOpenRoadmap,
   suppressed = false,
 }: OfflineSyncAnnouncementToastProps) {
   const [isVisible, setIsVisible] = useState(false);
@@ -40,11 +38,6 @@ export function OfflineSyncAnnouncementToast({
     try {
       localStorage.setItem('ht_v2_offline_sync_announced_v1', 'true');
     } catch {}
-  };
-
-  const handleOpen = () => {
-    handleDismiss();
-    onOpenRoadmap();
   };
 
   if (suppressed || !isVisible) {
@@ -92,22 +85,13 @@ export function OfflineSyncAnnouncementToast({
             </div>
 
             {/* Action Row */}
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#15130f]/10 dark:border-[#fbf8f1]/10">
+            <div className="flex items-center justify-end pt-2 border-t border-[#15130f]/10 dark:border-[#fbf8f1]/10">
               <button
                 type="button"
                 onClick={handleDismiss}
-                className="text-xs font-semibold text-[#15130f]/50 dark:text-[#fbf8f1]/50 hover:text-[#15130f] dark:hover:text-[#fbf8f1] px-2 py-1 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center px-4 py-1.5 rounded-full text-xs font-semibold bg-[#ff5a1f] hover:bg-[#e04a12] text-white transition-colors shadow-sm cursor-pointer"
               >
                 Got it
-              </button>
-
-              <button
-                type="button"
-                onClick={handleOpen}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#ff5a1f] hover:bg-[#e04a12] text-white transition-colors shadow-sm cursor-pointer"
-              >
-                <span>View Roadmap</span>
-                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
