@@ -348,25 +348,34 @@ export function VacationModal({
               </div>
 
               {/* Quick Duration Presets */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                <span className="text-[10px] font-semibold text-[#15130f]/50 dark:text-[#fbf8f1]/50 mr-0.5">
-                  Presets:
-                </span>
-                {[
-                  { label: 'Weekend (3d)', days: 3 },
-                  { label: '1 Week (7d)', days: 7 },
-                  { label: '2 Weeks (14d)', days: 14 },
-                  { label: '1 Month (30d)', days: 30 },
-                ].map((p) => (
-                  <button
-                    key={p.days}
-                    type="button"
-                    onClick={() => handleApplyPreset(p.days)}
-                    className="px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-[10.5px] font-semibold bg-[#15130f]/5 dark:bg-[#fbf8f1]/5 border border-[#15130f]/10 dark:border-[#fbf8f1]/10 hover:border-[#ff5a1f]/50 hover:bg-[#ff5a1f]/10 hover:text-[#ff5a1f] transition-all cursor-pointer"
-                  >
-                    {p.label}
-                  </button>
-                ))}
+              <div className="flex flex-col gap-1.5 pt-0.5">
+                <label className="text-[10px] font-semibold uppercase tracking-wider text-[#15130f]/60 dark:text-[#fbf8f1]/60">
+                  Quick Presets
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+                  {[
+                    { label: 'Weekend (3d)', days: 3 },
+                    { label: '1 Week (7d)', days: 7 },
+                    { label: '2 Weeks (14d)', days: 14 },
+                    { label: '1 Month (30d)', days: 30 },
+                  ].map((p) => {
+                    const isSelected = durationDays === p.days;
+                    return (
+                      <button
+                        key={p.days}
+                        type="button"
+                        onClick={() => handleApplyPreset(p.days)}
+                        className={`px-2 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-[10.5px] font-semibold border transition-all cursor-pointer text-center whitespace-nowrap ${
+                          isSelected
+                            ? 'bg-[#ff5a1f]/15 border-[#ff5a1f]/40 text-[#ff5a1f]'
+                            : 'bg-[#15130f]/5 dark:bg-[#fbf8f1]/5 border-[#15130f]/10 dark:border-[#fbf8f1]/10 hover:border-[#ff5a1f]/50 hover:bg-[#ff5a1f]/10 hover:text-[#ff5a1f]'
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Habit Scope Selector */}
